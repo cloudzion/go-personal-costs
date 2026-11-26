@@ -6,8 +6,11 @@
     <title>Учёт личных трат</title>
     <style>
         body { font-family: Arial, sans-serif; margin: 40px; background-color: #f4f7f6; }
-        .container { max-width: 800px; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        .container { max-width: 900px; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
         .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 15px; margin-bottom: 20px; }
+        .nav-links { display: flex; gap: 15px; align-items: center; }
+        .nav-links a.nav-item { text-decoration: none; color: #007bff; font-weight: bold; font-size: 16px; }
+        .nav-links a.nav-item:hover { text-decoration: underline; }
         h1 { margin: 0; color: #333; font-size: 24px; }
         table { width: 100%; border-collapse: collapse; margin-top: 20px; }
         th, td { padding: 12px; border: 1px solid #ddd; text-align: left; }
@@ -25,7 +28,11 @@
         <div class="header">
             <h1>Учёт личных трат</h1>
             {{if .IsAuth}}
-                <a href="/logout" class="logout-btn">Выйти</a>
+                <div class="nav-links">
+                    <a href="/" class="nav-item">📋 Мои траты</a>
+                    <a href="/stats" class="nav-item">📊 Статистика</a>
+                    <a href="/logout" class="logout-btn">Выйти</a>
+                </div>
             {{end}}
         </div>
         {{template "content" .}}

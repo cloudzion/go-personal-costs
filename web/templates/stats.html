@@ -1,0 +1,102 @@
+{{define "content"}}
+    <h2>📊 Статистика расходов</h2>
+    <script src="https://jsdelivr.net"></script>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 20px;">
+        <div style="background: #f9f9f9; padding: 15px; border-radius: 8px; border: 1px solid #eee;">
+            <h3 style="margin-top: 0;">По категориям</h3>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 15px; align-items: center;">
+                <input type="date" id="catFrom" style="padding: 6px; font-size: 14px;">
+                <input type="date" id="catTo" style="padding: 6px; font-size: 14px;">
+                <button type="button" onclick="loadCategoryChart()" style="padding: 6px 12px; font-size: 14px;">Показать</button>
+            </div>
+            <canvas id="categoryChart"></canvas>
+        </div>
+
+        <div style="background: #f9f9f9; padding: 15px; border-radius: 8px; border: 1px solid #eee;">
+            <h3 style="margin-top: 0;">По месяцам (за год)</h3>
+            <div style="display: flex; gap: 8px; margin-bottom: 15px; align-items: center;">
+                <input type="number" id="monthYear" value="2026" style="padding: 6px; font-size: 14px; width: 100px;">
+                <button type="button" onclick="loadMonthChart()" style="padding: 6px 12px; font-size: 14px;">Показать</button>
+            </div>
+            <canvas id="monthChart"></canvas>
+        </div>
+    </div>
+
+    <script>
+        let catChartInstance = null;
+        let monthChartInstance = null;
+
+        const monthNames = {
+            "01": "Январь", "02": "Февраль", "03": "Март", "04": "Апрель",
+            "05": "Май", "06": "Июнь", "07": "Июль", "08": "Август",
+            "09": "Сентябрь", "10": "Октябрь", "11": "Ноябрь", "12": "Декабрь"
+        };
+
+        async function loadCategoryChart() {
+            const from = document.getElementById('catFrom').value;
+            const to = document.getElementById('catTo').value;
+            const response = await fetch(`/api/stats/by-category?from=${from}&to=${to}`);
+            const data = await response.json();
+
+            const labels = data.map(item => item.category);
+            const values = data.map(item => item.total);
+
+            if (catChartInstance) {
+                catChartInstance.destroy();
+            }
+
+            const hasData = labels.length > 0;
+            const ctx = document.getElementById('categoryChart').getContext('2d');
+            catChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: hasData ? labels : ['Нет данных'],
+                    datasets: [{
+                        data: hasData ? values : new Array(1).fill(1),
+                        backgroundColor: hasData 
+                            ? ['#007bff', '#28a745', '#ffc107', '#dc3545', '#6f42c1', '#17a2b8'] 
+                            : ['#e0e0e0']
+                    }]
+                }
+            });
+        }
+
+        async function loadMonthChart() {
+            const year = document.getElementById('monthYear').value;
+            const response = await fetch(`/api/stats/by-month?year=${year}`);
+            const data = await response.json();
+
+            const labels = data.map(item => monthNames[item.month] || item.month);
+            const values = data.map(item => item.total);
+
+            if (monthChartInstance) {
+                monthChartInstance.destroy();
+            }
+
+            const ctx = document.getElementById('monthChart').getContext('2d');
+            monthChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Сумма расходов (руб.)',
+                        data: values,
+                        backgroundColor: '#007bff'
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('monthYear').value = new Date().getFullYear();
+            loadCategoryChart();
+            loadMonthChart();
+        });
+    </script>
+{{end}}

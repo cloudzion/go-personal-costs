@@ -189,3 +189,66 @@ func (r *ExpenseRepository) Delete(id, userID int) error {
 	_, err := r.db.Exec(query, id, userID)
 	return err
 }
+// Получить сумму трат по категориям за выбранный период для конкретного пользователя
+func (r *ExpenseRepository) GetStatsByCategory(userID int, dateFrom, dateTo string) ([]models.CategoryStat, error) {
+	query := `
+		SELECT COALESCE(c.name, 'Без категории'), SUM(e.amount)
+		FROM expenses e
+		LEFT JOIN categories c ON e.category_id = c.id
+		WHERE e.user_id = ?`
+
+	args := []interface{}{userID}
+
+	if dateFrom != "" {
+		query += " AND e.date >= ?"
+		args = append(args, dateFrom)
+	}
+	if dateTo != "" {
+		query += " AND e.date <= ?"
+		args = append(args, dateTo)
+	}
+
+	query += " GROUP BY c.id, c.name ORDER BY SUM(e.amount) DESC"
+
+	rows, err := r.db.Query(query, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	stats := []models.CategoryStat{}
+	for rows.Next() {
+		var s models.CategoryStat
+		if err := rows.Scan(&s.Category, &s.Total); err != nil {
+			return nil, err
+		}
+		stats = append(stats, s)
+	}
+	return stats, nil
+}
+
+// Получить сумму трат по месяцам за выбранный год для конкретного пользователя
+func (r *ExpenseRepository) GetStatsByMonth(userID int, year string) ([]models.MonthStat, error) {
+	query := `
+		SELECT strftime('%m', date) AS month, SUM(amount)
+		FROM expenses
+		WHERE user_id = ? AND strftime('%Y', date) = ?
+		GROUP BY month
+		ORDER BY month ASC`
+
+	rows, err := r.db.Query(query, userID, year)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	stats := []models.MonthStat{}
+	for rows.Next() {
+		var s models.MonthStat
+		if err := rows.Scan(&s.Month, &s.Total); err != nil {
+			return nil, err
+		}
+		stats = append(stats, s)
+	}
+	return stats, nil
+}

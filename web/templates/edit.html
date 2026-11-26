@@ -1,14 +1,17 @@
 {{define "content"}}
     <h2>Редактировать трату #{{.EditExpense.ID}}</h2>
-    <form action="/edit?id={{.EditExpense.ID}}" method="POST">
+    {{if .Error}}
+        <div class="error">{{.Error}}</div>
+    {{end}}
+    <form action="/edit?id={{.EditExpense.ID}}" method="POST" novalidate>
         <label>Сумма:</label>
-        <input type="number" step="0.01" name="amount" value="{{.EditExpense.Amount}}" required>
+        <input type="number" step="0.01" name="amount" value="{{.EditExpense.Amount}}">
         
         <label>Описание:</label>
-        <input type="text" name="description" value="{{.EditExpense.Description}}" required>
+        <input type="text" name="description" value="{{.EditExpense.Description}}">
 
         <label>Категория:</label>
-        <select name="category_id" required style="padding: 10px; font-size: 16px; border: 1px solid #ccc; border-radius: 4px;">
+        <select name="category_id" style="padding: 10px; font-size: 16px; border: 1px solid #ccc; border-radius: 4px;">
             {{$currentCatID := .EditExpense.CategoryID}}
             {{range .Categories}}
                 <option value="{{.ID}}" {{if eq .ID $currentCatID}}selected{{end}}>{{.Name}}</option>
@@ -16,7 +19,7 @@
         </select>
         
         <label>Дата:</label>
-        <input type="date" name="date" value="{{.EditExpense.Date.Format "2006-01-02"}}" required>
+        <input type="date" name="date" value="{{if not .EditExpense.Date.IsZero}}{{.EditExpense.Date.Format "2006-01-02"}}{{end}}">
         
         <button type="submit" style="background-color: #007bff;">Сохранить изменения</button>
         <a href="/" style="display: block; text-align: center; margin-top: 10px; color: #555;">Отмена</a>

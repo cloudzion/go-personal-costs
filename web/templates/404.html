@@ -1,0 +1,8 @@
+{{define "content"}}
+    <div style="text-align: center; padding: 40px 20px;">
+        <h2 style="font-size: 48px; color: #6c757d; margin-bottom: 10px;">404</h2>
+        <h3>Страница не найдена</h3>
+        <p style="color: #666; margin-bottom: 20px;">{{if .Error}}{{.Error}}{{else}}Похоже, вы перешли по несуществующему адресу.{{end}}</p>
+        <a href="/" style="background: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px;">Вернуться на главную</a>
+    </div>
+{{end}}

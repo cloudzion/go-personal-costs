@@ -1,0 +1,8 @@
+{{define "content"}}
+    <div style="text-align: center; padding: 40px 20px;">
+        <h2 style="font-size: 48px; color: #dc3545; margin-bottom: 10px;">500</h2>
+        <h3>Внутренняя ошибка сервера</h3>
+        <p style="color: #666; margin-bottom: 20px;">{{if .Error}}{{.Error}}{{else}}Произошёл непредвиденный сбой, но сервер продолжил работу.{{end}}</p>
+        <a href="/" style="background: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px;">Вернуться на главную</a>
+    </div>
+{{end}}
